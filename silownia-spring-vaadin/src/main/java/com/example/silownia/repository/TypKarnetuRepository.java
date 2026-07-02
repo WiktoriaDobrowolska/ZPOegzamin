@@ -1,0 +1,1 @@
+package com.example.silownia.repository;import com.example.silownia.model.TypKarnetu;import org.springframework.data.jpa.repository.JpaRepository;public interface TypKarnetuRepository extends JpaRepository<TypKarnetu,Long>{}

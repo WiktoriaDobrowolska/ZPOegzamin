@@ -1,0 +1,3 @@
+# Lotnisko — odprawa bagażu
+    Modele Pasazer, Bilet, Bagaz i Odprawa realizują OneToOne, OneToMany i ManyToOne. Service sumuje wagi przez Stream API; wspólny limit wynosi 20/30/40 kg, nadbagaż kosztuje 20 zł/kg, priorytet 50 zł. REST: GET/POST/PUT/DELETE `/api/odprawy` i raport opłat.
+    Loginy: klient/klient123, obsluga/obsluga123, admin/admin123. IntelliJ: File → Open → folder → Maven reload → `LotniskoApplication`. Adresy `/`, `/login`, `/swagger-ui.html`, `/h2-console`; H2 `jdbc:h2:mem:egzamin`, sa, puste hasło.
