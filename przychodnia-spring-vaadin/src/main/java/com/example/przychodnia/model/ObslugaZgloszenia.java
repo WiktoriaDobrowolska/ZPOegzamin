@@ -1,0 +1,2 @@
+package com.example.przychodnia.model;import jakarta.persistence.*;import lombok.*;import java.time.*;import java.util.*;
+      @Entity @Getter @Setter @NoArgsConstructor public class ObslugaZgloszenia{@Id @GeneratedValue(strategy=GenerationType.IDENTITY)private Long id;private LocalDateTime rozpoczecie;@ManyToOne private Gabinet gabinet;@OneToOne private ZgloszeniePacjenta zgloszenie;}

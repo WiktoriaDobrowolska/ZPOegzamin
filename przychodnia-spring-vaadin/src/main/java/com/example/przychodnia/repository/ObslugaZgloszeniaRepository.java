@@ -1,0 +1,1 @@
+package com.example.przychodnia.repository;import com.example.przychodnia.model.ObslugaZgloszenia;import org.springframework.data.jpa.repository.JpaRepository;public interface ObslugaZgloszeniaRepository extends JpaRepository<ObslugaZgloszenia,Long>{}

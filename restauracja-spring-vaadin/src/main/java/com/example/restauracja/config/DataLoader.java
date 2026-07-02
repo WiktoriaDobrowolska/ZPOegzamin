@@ -1,0 +1,4 @@
+package com.example.restauracja.config; import com.example.restauracja.model.*; import com.example.restauracja.repository.*; import org.springframework.boot.CommandLineRunner; import org.springframework.stereotype.Component; import java.util.*;
+@Component public class DataLoader implements CommandLineRunner{private final SalaRestauracyjnaRepository sale;private final StolikRepository stoliki;public DataLoader(SalaRestauracyjnaRepository s,StolikRepository st){sale=s;stoliki=st;}
+public void run(String...a){SalaRestauracyjna s=new SalaRestauracyjna();s.setNazwa("Sala główna");sale.save(s);stoliki.saveAll(List.of(st("1",2,s),st("2",4,s),st("3",6,s)));}
+private Stolik st(String n,int m,SalaRestauracyjna s){Stolik x=new Stolik();x.setNumer(n);x.setLiczbaMiejsc(m);x.setSala(s);return x;}}

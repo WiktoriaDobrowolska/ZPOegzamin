@@ -1,0 +1,3 @@
+# Przychodnia — kolejka pacjentów
+    Modele: Pacjent, ZgloszeniePacjenta, Gabinet, ObslugaZgloszenia. Service filtruje aktywną kolejkę i sortuje: pilni, starsi, wcześniejsze zgłoszenie; `findFirst` wybiera następnego. REST ma GET/POST/PUT/DELETE i raport.
+    Loginy: `klient/klient123`, `obsluga/obsluga123`, `admin/admin123`. IntelliJ: File → Open → folder → Maven reload → `PrzychodniaApplication`. Adresy: `/`, `/login`, `/swagger-ui.html`, `/h2-console`; H2 `jdbc:h2:mem:egzamin`, `sa`, puste hasło.
