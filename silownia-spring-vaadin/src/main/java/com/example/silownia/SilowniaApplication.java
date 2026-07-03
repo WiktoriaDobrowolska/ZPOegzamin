@@ -1,11 +1,1 @@
-package com.example.silownia;
-
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-
-@SpringBootApplication
-public class SilowniaApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(SilowniaApplication.class, args);
-    }
-}
+package com.example.silownia;import org.springframework.boot.*;import org.springframework.boot.autoconfigure.*;@SpringBootApplication public class SilowniaApplication{public static void main(String[]a){SpringApplication.run(SilowniaApplication.class,a);}}

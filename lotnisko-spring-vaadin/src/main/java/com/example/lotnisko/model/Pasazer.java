@@ -1,1 +1,0 @@
-package com.example.lotnisko.model;import com.fasterxml.jackson.annotation.JsonIgnore;import jakarta.persistence.*;import lombok.*;import java.util.*;@Entity @Getter @Setter @NoArgsConstructor public class Pasazer{@Id @GeneratedValue(strategy=GenerationType.IDENTITY)private Long id;private String nazwaUzytkownika;private String imie;}

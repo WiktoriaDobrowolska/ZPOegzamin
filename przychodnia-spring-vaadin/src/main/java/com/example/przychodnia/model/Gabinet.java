@@ -1,2 +1,0 @@
-package com.example.przychodnia.model;import jakarta.persistence.*;import lombok.*;import java.time.*;import java.util.*;
-      @Entity @Getter @Setter @NoArgsConstructor public class Gabinet{@Id @GeneratedValue(strategy=GenerationType.IDENTITY)private Long id;private String numer;@OneToMany(mappedBy="gabinet") private List<ObslugaZgloszenia> obslugi=new ArrayList<>();}

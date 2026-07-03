@@ -1,1 +1,0 @@
-package com.example.przychodnia.repository;import com.example.przychodnia.model.Gabinet;import org.springframework.data.jpa.repository.JpaRepository;public interface GabinetRepository extends JpaRepository<Gabinet,Long>{}

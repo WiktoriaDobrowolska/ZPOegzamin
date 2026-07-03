@@ -1,4 +1,12 @@
 # Restauracja — rezerwacja stolików
-    Modele: SalaRestauracyjna, Stolik, RezerwacjaStolika i ZamowienieMenu. Service wykrywa kolizje przez `noneMatch`, wybiera najmniejszy stolik przez `min` i grupuje obłożenie przez `groupingBy`.
-    REST: GET `/api/stoliki`, GET/POST `/api/rezerwacje`, GET `/api/rezerwacje/moje`, PUT anuluj, DELETE oraz GET `/api/raport/oblozenie`.
-    Loginy: `klient/klient123`, `obsluga/obsluga123`, `admin/admin123`. IntelliJ: File → Open → ten folder → Maven reload → uruchom `RestauracjaApplication`. Adresy: `/`, `/login`, `/swagger-ui.html`, `/h2-console` (JDBC `jdbc:h2:mem:egzamin`, `sa`, puste hasło).
+
+Modele: `Stolik` i `RezerwacjaStolika`, połączone relacją `@ManyToOne`.
+Serwis wykrywa kolizje terminów, wybiera najmniejszy pasujący stolik i
+grupuje obłożenie przez Stream API.
+
+REST: GET `/api/stoliki`, GET/POST `/api/rezerwacje`,
+GET `/api/rezerwacje/moje`, PUT anuluj, DELETE i raport obłożenia.
+
+Loginy: `klient/klient123`, `obsluga/obsluga123`, `admin/admin123`.
+Uruchom `RestauracjaApplication`. Adresy: `/`, `/login`,
+`/swagger-ui.html`, `/h2-console`.

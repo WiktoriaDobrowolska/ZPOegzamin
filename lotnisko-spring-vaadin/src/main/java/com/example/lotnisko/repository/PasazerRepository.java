@@ -1,1 +1,0 @@
-package com.example.lotnisko.repository;import com.example.lotnisko.model.Pasazer;import org.springframework.data.jpa.repository.JpaRepository;public interface PasazerRepository extends JpaRepository<Pasazer,Long>{}

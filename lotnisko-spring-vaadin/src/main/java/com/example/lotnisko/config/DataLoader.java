@@ -1,1 +1,28 @@
-package com.example.lotnisko.config;import com.example.lotnisko.model.*;import com.example.lotnisko.repository.*;import org.springframework.boot.CommandLineRunner;import org.springframework.stereotype.Component;@Component public class DataLoader implements CommandLineRunner{private final PasazerRepository p;private final BiletRepository b;public DataLoader(PasazerRepository p,BiletRepository b){this.p=p;this.b=b;}public void run(String...a){Pasazer x=new Pasazer();x.setImie("Jan");x.setNazwaUzytkownika("klient");p.save(x);Bilet y=new Bilet();y.setNumer("LO123");y.setTyp(TypBiletu.ECONOMY);y.setPasazer(x);b.save(y);}}
+package com.example.lotnisko.config;
+
+import com.example.lotnisko.model.Bilet;
+import com.example.lotnisko.model.TypBiletu;
+import com.example.lotnisko.repository.BiletRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+@Component
+public class DataLoader implements CommandLineRunner {
+    private final BiletRepository bilety;
+
+    public DataLoader(BiletRepository bilety) {
+        this.bilety = bilety;
+    }
+
+    @Override
+    public void run(String... args) {
+        if (bilety.count() == 0) {
+            Bilet bilet = new Bilet();
+            bilet.setNumer("LO123");
+            bilet.setTyp(TypBiletu.ECONOMY);
+            bilet.setNazwaUzytkownika("klient");
+            bilet.setImiePasazera("Jan");
+            bilety.save(bilet);
+        }
+    }
+}

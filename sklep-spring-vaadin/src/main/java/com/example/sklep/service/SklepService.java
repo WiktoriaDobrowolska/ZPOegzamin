@@ -8,116 +8,107 @@ import java.util.*;
 
 @Service
 public class SklepService {
-    private final ProduktRepository produktRepository;
-    private final ZamowienieRepository zamowienieRepository;
-    private final KuponRabatowyRepository kuponRepository;
+    private final ProduktRepository produkty;
+    private final ZamowienieRepository zamowienia;
 
-    public SklepService(ProduktRepository produktRepository,
-                        ZamowienieRepository zamowienieRepository,
-                        KuponRabatowyRepository kuponRepository) {
-        this.produktRepository = produktRepository;
-        this.zamowienieRepository = zamowienieRepository;
-        this.kuponRepository = kuponRepository;
+    public SklepService(ProduktRepository produkty, ZamowienieRepository zamowienia) {
+        this.produkty = produkty;
+        this.zamowienia = zamowienia;
     }
 
-    public List<Produkt> pobierzProdukty() { return produktRepository.findAll(); }
-    public List<Zamowienie> pobierzZamowienia() { return zamowienieRepository.findAll(); }
+    public List<Produkt> pobierzProdukty() {
+        return produkty.findAll().stream()
+                .filter(p -> p.getStanMagazynowy() > 0)
+                .sorted(Comparator.comparingDouble(Produkt::getCena))
+                .toList();
+    }
+
+    public List<Zamowienie> pobierzZamowienia() {
+        return zamowienia.findAll();
+    }
+
     public List<Zamowienie> pobierzMoje(String uzytkownik) {
-        return zamowienieRepository.findAll().stream()
-                .filter(z -> uzytkownik.equals(z.getNazwaUzytkownika())).toList();
+        return zamowienia.findAll().stream()
+                .filter(z -> uzytkownik.equals(z.getNazwaUzytkownika()))
+                .toList();
     }
 
-    public double obliczSumeKoszyka(List<PozycjaKoszyka> pozycje) {
+    public double obliczSume(List<PozycjaZamowienia> pozycje) {
         return pozycje.stream()
-                .mapToDouble(p -> p.getIlosc() * p.getProdukt().getCena())
+                .mapToDouble(p -> p.getIlosc() * p.getCenaJednostkowa())
                 .sum();
     }
 
-    public boolean czyStanWystarczajacy(List<PozycjaKoszyka> pozycje) {
-        return pozycje.stream()
-                .allMatch(p -> p.getProdukt().getStanMagazynowy() >= p.getIlosc());
-    }
-
     public double obliczProcentRabatu(double suma) {
-        return List.of(new ProgRabatowy(500, 0.10), new ProgRabatowy(200, 0.05)).stream()
-                .filter(prog -> suma > prog.kwota())
-                .map(ProgRabatowy::rabat)
-                .findFirst()
-                .orElse(0.0);
+        return suma > 500 ? 0.10 : suma > 200 ? 0.05 : 0.0;
     }
 
     public double obliczKosztDostawy(double suma) {
         return suma > 300 ? 0 : 15;
     }
 
-    public double obliczCeneKoncowa(List<PozycjaKoszyka> pozycje, KuponRabatowy kupon) {
-        double suma = obliczSumeKoszyka(pozycje);
-        double poRabacieKwotowym = suma * (1 - obliczProcentRabatu(suma));
-        double rabatKuponu = kupon != null && kupon.isAktywny() ? kupon.getProcentRabatu() : 0;
-        return poRabacieKwotowym * (1 - rabatKuponu) + obliczKosztDostawy(suma);
+    public double obliczCeneKoncowa(List<PozycjaZamowienia> pozycje) {
+        double suma = obliczSume(pozycje);
+        return suma * (1 - obliczProcentRabatu(suma)) + obliczKosztDostawy(suma);
     }
 
     @Transactional
     public Zamowienie zlozZamowienie(String uzytkownik,
-                                     Map<Long, Integer> produkty,
-                                     String kodKuponu) {
-        List<PozycjaKoszyka> pozycje = produkty.entrySet().stream()
-                .map(wpis -> pozycja(
-                        produktRepository.findById(wpis.getKey())
-                                .orElseThrow(() -> new RuntimeException("Nie znaleziono produktu")),
-                        wpis.getValue()))
-                .toList();
-
-        if (!czyStanWystarczajacy(pozycje)) {
-            throw new RuntimeException("Brak wystarczającego stanu magazynowego");
-        }
-
-        KuponRabatowy kupon = kuponRepository.findAll().stream()
-                .filter(k -> k.isAktywny() && k.getKod().equalsIgnoreCase(kodKuponu == null ? "" : kodKuponu))
-                .findFirst().orElse(null);
-
+                                     Map<Long, Integer> wybraneProdukty,
+                                     String nieuzywanyKodKuponu) {
         Zamowienie zamowienie = new Zamowienie();
         zamowienie.setNazwaUzytkownika(uzytkownik);
-        zamowienie.setKuponRabatowy(kupon);
-        zamowienie.setCenaKoncowa(obliczCeneKoncowa(pozycje, kupon));
         zamowienie.setStatus("ZLOZONE");
 
-        List<PozycjaZamowienia> pozycjeZamowienia = pozycje.stream()
-                .map(p -> pozycjaZamowienia(p, zamowienie))
+        List<PozycjaZamowienia> pozycje = wybraneProdukty.entrySet().stream()
+                .map(wpis -> utworzPozycje(wpis.getKey(), wpis.getValue(), zamowienie))
                 .toList();
-        zamowienie.setPozycje(pozycjeZamowienia);
 
-        pozycje.stream().forEach(p -> {
+        boolean stanWystarczajacy = pozycje.stream()
+                .allMatch(p -> p.getProdukt().getStanMagazynowy() >= p.getIlosc());
+        if (!stanWystarczajacy) {
+            throw new IllegalStateException("Brak wystarczającego stanu magazynowego");
+        }
+
+        pozycje.forEach(p -> {
             Produkt produkt = p.getProdukt();
             produkt.setStanMagazynowy(produkt.getStanMagazynowy() - p.getIlosc());
-            produktRepository.save(produkt);
+            produkty.save(produkt);
         });
-        return zamowienieRepository.save(zamowienie);
+
+        zamowienie.setPozycje(pozycje);
+        zamowienie.setCenaKoncowa(obliczCeneKoncowa(pozycje));
+        return zamowienia.save(zamowienie);
+    }
+
+    private PozycjaZamowienia utworzPozycje(Long produktId, int ilosc, Zamowienie zamowienie) {
+        if (ilosc < 1) {
+            throw new IllegalArgumentException("Ilość musi być dodatnia");
+        }
+        Produkt produkt = produkty.findById(produktId)
+                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono produktu"));
+        PozycjaZamowienia pozycja = new PozycjaZamowienia();
+        pozycja.setProdukt(produkt);
+        pozycja.setIlosc(ilosc);
+        pozycja.setCenaJednostkowa(produkt.getCena());
+        pozycja.setZamowienie(zamowienie);
+        return pozycja;
     }
 
     public Zamowienie anuluj(Long id) {
-        Zamowienie z = zamowienieRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Nie znaleziono zamówienia"));
-        z.setStatus("ANULOWANE");
-        return zamowienieRepository.save(z);
-    }
-    public void usun(Long id) { zamowienieRepository.deleteById(id); }
-    public double raportSprzedazy() {
-        return zamowienieRepository.findAll().stream()
-                .filter(z -> !"ANULOWANE".equals(z.getStatus()))
-                .mapToDouble(Zamowienie::getCenaKoncowa).sum();
+        Zamowienie zamowienie = zamowienia.findById(id).orElseThrow();
+        zamowienie.setStatus("ANULOWANE");
+        return zamowienia.save(zamowienie);
     }
 
-    private PozycjaKoszyka pozycja(Produkt produkt, int ilosc) {
-        PozycjaKoszyka p = new PozycjaKoszyka();
-        p.setProdukt(produkt); p.setIlosc(ilosc);
-        return p;
+    public void usun(Long id) {
+        zamowienia.deleteById(id);
     }
-    private PozycjaZamowienia pozycjaZamowienia(PozycjaKoszyka p, Zamowienie z) {
-        PozycjaZamowienia wynik = new PozycjaZamowienia();
-        wynik.setProdukt(p.getProdukt()); wynik.setIlosc(p.getIlosc());
-        wynik.setCenaJednostkowa(p.getProdukt().getCena()); wynik.setZamowienie(z);
-        return wynik;
+
+    public double raportSprzedazy() {
+        return zamowienia.findAll().stream()
+                .filter(z -> !"ANULOWANE".equals(z.getStatus()))
+                .mapToDouble(Zamowienie::getCenaKoncowa)
+                .sum();
     }
-    private record ProgRabatowy(double kwota, double rabat) {}
 }
