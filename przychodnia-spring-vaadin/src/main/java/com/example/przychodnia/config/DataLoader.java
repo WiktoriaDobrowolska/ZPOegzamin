@@ -4,8 +4,10 @@ import com.example.przychodnia.model.Pacjent;
 import com.example.przychodnia.model.ZgloszeniePacjenta;
 import com.example.przychodnia.repository.PacjentRepository;
 import com.example.przychodnia.repository.ZgloszeniePacjentaRepository;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+
 import java.time.LocalDateTime;
 
 @Component

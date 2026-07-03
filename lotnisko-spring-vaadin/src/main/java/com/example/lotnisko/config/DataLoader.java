@@ -3,6 +3,7 @@ package com.example.lotnisko.config;
 import com.example.lotnisko.model.Bilet;
 import com.example.lotnisko.model.TypBiletu;
 import com.example.lotnisko.repository.BiletRepository;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 

@@ -1,13 +1,15 @@
 package com.example.sklep;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.example.sklep.model.*;
 import com.example.sklep.repository.*;
 import com.example.sklep.service.SklepService;
+
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+
 import java.util.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class SklepServiceTest {
     private final ProduktRepository produkty = mock(ProduktRepository.class);

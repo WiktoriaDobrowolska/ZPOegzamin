@@ -1,1 +1,7 @@
-package com.example.lotnisko.model; public enum TypBiletu {ECONOMY,BUSINESS,FIRST}
+package com.example.lotnisko.model;
+
+public enum TypBiletu {
+    ECONOMY,
+    BUSINESS,
+    FIRST
+}

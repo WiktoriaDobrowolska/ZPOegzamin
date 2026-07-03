@@ -1,1 +1,3 @@
-package com.example.bank.controller;public record TransakcjaRequest(Long kontoId,String typ,double kwota){}
+package com.example.bank.controller;
+
+public record TransakcjaRequest(Long kontoId, String typ, double kwota) {}

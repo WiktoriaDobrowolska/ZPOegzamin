@@ -1,1 +1,75 @@
-package com.example.parking;import com.example.parking.model.*;import com.example.parking.repository.*;import com.example.parking.service.ParkingService;import org.junit.jupiter.api.*;import org.junit.jupiter.api.extension.*;import org.mockito.*;import org.mockito.junit.jupiter.*;import java.time.LocalDate;import java.util.*;import static org.junit.jupiter.api.Assertions.*;import static org.mockito.Mockito.*;@ExtendWith(MockitoExtension.class)class ParkingServiceTest{@Mock StrefaParkingowaRepository z;@Mock RezerwacjaParkinguRepository r;@InjectMocks ParkingService s;@Test void kosztBezRabatuJestPoprawny(){StrefaParkingowa x=zasob(1L,100,5);LocalDate od=LocalDate.of(2026,7,10);assertEquals(300.0,s.obliczKoszt(x,od,od.plusDays(2),1));}@Test void dlugiTerminMaRabat(){StrefaParkingowa x=zasob(1L,100,5);LocalDate od=LocalDate.of(2026,7,10);assertEquals(640.0,s.obliczKoszt(x,od,od.plusDays(7),1));}@Test void aktywnyRekordBlokuje(){StrefaParkingowa x=zasob(1L,10,1);LocalDate od=LocalDate.of(2026,7,10);when(z.findAll()).thenReturn(List.of(x));when(r.findAll()).thenReturn(List.of(rek(x,od,od.plusDays(2),"AKTYWNY")));assertTrue(s.dostepne(od,od.plusDays(2),1).isEmpty());}@Test void anulowanyNieBlokuje(){StrefaParkingowa x=zasob(1L,10,1);LocalDate od=LocalDate.of(2026,7,10);when(z.findAll()).thenReturn(List.of(x));when(r.findAll()).thenReturn(List.of(rek(x,od,od.plusDays(2),"ANULOWANY")));assertEquals(1,s.dostepne(od,od.plusDays(2),1).size());}private StrefaParkingowa zasob(Long id,double cena,int l){StrefaParkingowa x=new StrefaParkingowa();x.setId(id);x.setNazwa("Test");x.setCenaJednostkowa(cena);x.setLiczbaDostepnych(l);x.setAktywny(true);return x;}private RezerwacjaParkingu rek(StrefaParkingowa x,LocalDate od,LocalDate doo,String st){RezerwacjaParkingu r=new RezerwacjaParkingu();r.setStrefaParkingowa(x);r.setDataOd(od);r.setDataDo(doo);r.setIlosc(1);r.setStatus(st);return r;}}
+package com.example.parking;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import com.example.parking.model.*;
+import com.example.parking.repository.*;
+import com.example.parking.service.ParkingService;
+
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.*;
+import org.mockito.*;
+import org.mockito.junit.jupiter.*;
+
+import java.time.LocalDate;
+import java.util.*;
+
+@ExtendWith(MockitoExtension.class)
+class ParkingServiceTest {
+    @Mock StrefaParkingowaRepository z;
+    @Mock RezerwacjaParkinguRepository r;
+    @InjectMocks ParkingService s;
+
+    @Test
+    void kosztBezRabatuJestPoprawny() {
+        StrefaParkingowa x = zasob(1L, 100, 5);
+        LocalDate od = LocalDate.of(2026, 7, 10);
+        assertEquals(300.0, s.obliczKoszt(x, od, od.plusDays(2), 1));
+    }
+
+    @Test
+    void dlugiTerminMaRabat() {
+        StrefaParkingowa x = zasob(1L, 100, 5);
+        LocalDate od = LocalDate.of(2026, 7, 10);
+        assertEquals(640.0, s.obliczKoszt(x, od, od.plusDays(7), 1));
+    }
+
+    @Test
+    void aktywnyRekordBlokuje() {
+        StrefaParkingowa x = zasob(1L, 10, 1);
+        LocalDate od = LocalDate.of(2026, 7, 10);
+        when(z.findAll()).thenReturn(List.of(x));
+        when(r.findAll()).thenReturn(List.of(rek(x, od, od.plusDays(2), "AKTYWNY")));
+        assertTrue(s.dostepne(od, od.plusDays(2), 1).isEmpty());
+    }
+
+    @Test
+    void anulowanyNieBlokuje() {
+        StrefaParkingowa x = zasob(1L, 10, 1);
+        LocalDate od = LocalDate.of(2026, 7, 10);
+        when(z.findAll()).thenReturn(List.of(x));
+        when(r.findAll()).thenReturn(List.of(rek(x, od, od.plusDays(2), "ANULOWANY")));
+        assertEquals(1, s.dostepne(od, od.plusDays(2), 1).size());
+    }
+
+    private StrefaParkingowa zasob(Long id, double cena, int l) {
+        StrefaParkingowa x = new StrefaParkingowa();
+        x.setId(id);
+        x.setNazwa("Test");
+        x.setCenaJednostkowa(cena);
+        x.setLiczbaDostepnych(l);
+        x.setAktywny(true);
+        return x;
+    }
+
+    private RezerwacjaParkingu rek(StrefaParkingowa x, LocalDate od, LocalDate doo, String st) {
+        RezerwacjaParkingu r = new RezerwacjaParkingu();
+        r.setStrefaParkingowa(x);
+        r.setDataOd(od);
+        r.setDataDo(doo);
+        r.setIlosc(1);
+        r.setStatus(st);
+        return r;
+    }
+}

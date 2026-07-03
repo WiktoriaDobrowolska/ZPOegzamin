@@ -2,8 +2,10 @@ package com.example.restauracja.config;
 
 import com.example.restauracja.model.Stolik;
 import com.example.restauracja.repository.StolikRepository;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+
 import java.util.List;
 
 @Component

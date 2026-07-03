@@ -2,8 +2,11 @@ package com.example.sklep.service;
 
 import com.example.sklep.model.*;
 import com.example.sklep.repository.*;
+
 import jakarta.transaction.Transactional;
+
 import org.springframework.stereotype.Service;
+
 import java.util.*;
 
 @Service
@@ -34,9 +37,7 @@ public class SklepService {
     }
 
     public double obliczSume(List<PozycjaZamowienia> pozycje) {
-        return pozycje.stream()
-                .mapToDouble(p -> p.getIlosc() * p.getCenaJednostkowa())
-                .sum();
+        return pozycje.stream().mapToDouble(p -> p.getIlosc() * p.getCenaJednostkowa()).sum();
     }
 
     public double obliczProcentRabatu(double suma) {
@@ -53,28 +54,29 @@ public class SklepService {
     }
 
     @Transactional
-    public Zamowienie zlozZamowienie(String uzytkownik,
-                                     Map<Long, Integer> wybraneProdukty,
-                                     String nieuzywanyKodKuponu) {
+    public Zamowienie zlozZamowienie(
+            String uzytkownik, Map<Long, Integer> wybraneProdukty, String nieuzywanyKodKuponu) {
         Zamowienie zamowienie = new Zamowienie();
         zamowienie.setNazwaUzytkownika(uzytkownik);
         zamowienie.setStatus("ZLOZONE");
 
-        List<PozycjaZamowienia> pozycje = wybraneProdukty.entrySet().stream()
-                .map(wpis -> utworzPozycje(wpis.getKey(), wpis.getValue(), zamowienie))
-                .toList();
+        List<PozycjaZamowienia> pozycje =
+                wybraneProdukty.entrySet().stream()
+                        .map(wpis -> utworzPozycje(wpis.getKey(), wpis.getValue(), zamowienie))
+                        .toList();
 
-        boolean stanWystarczajacy = pozycje.stream()
-                .allMatch(p -> p.getProdukt().getStanMagazynowy() >= p.getIlosc());
+        boolean stanWystarczajacy =
+                pozycje.stream().allMatch(p -> p.getProdukt().getStanMagazynowy() >= p.getIlosc());
         if (!stanWystarczajacy) {
             throw new IllegalStateException("Brak wystarczającego stanu magazynowego");
         }
 
-        pozycje.forEach(p -> {
-            Produkt produkt = p.getProdukt();
-            produkt.setStanMagazynowy(produkt.getStanMagazynowy() - p.getIlosc());
-            produkty.save(produkt);
-        });
+        pozycje.forEach(
+                p -> {
+                    Produkt produkt = p.getProdukt();
+                    produkt.setStanMagazynowy(produkt.getStanMagazynowy() - p.getIlosc());
+                    produkty.save(produkt);
+                });
 
         zamowienie.setPozycje(pozycje);
         zamowienie.setCenaKoncowa(obliczCeneKoncowa(pozycje));
@@ -85,8 +87,9 @@ public class SklepService {
         if (ilosc < 1) {
             throw new IllegalArgumentException("Ilość musi być dodatnia");
         }
-        Produkt produkt = produkty.findById(produktId)
-                .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono produktu"));
+        Produkt produkt =
+                produkty.findById(produktId)
+                        .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono produktu"));
         PozycjaZamowienia pozycja = new PozycjaZamowienia();
         pozycja.setProdukt(produkt);
         pozycja.setIlosc(ilosc);

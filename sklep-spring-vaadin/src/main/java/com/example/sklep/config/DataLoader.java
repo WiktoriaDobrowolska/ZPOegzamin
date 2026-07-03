@@ -2,8 +2,10 @@ package com.example.sklep.config;
 
 import com.example.sklep.model.Produkt;
 import com.example.sklep.repository.ProduktRepository;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+
 import java.util.List;
 
 @Component
@@ -17,11 +19,11 @@ public class DataLoader implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (produkty.count() == 0) {
-            produkty.saveAll(List.of(
-                    produkt("Słuchawki", 199, 12),
-                    produkt("Klawiatura", 329, 8),
-                    produkt("Mysz", 129, 20)
-            ));
+            produkty.saveAll(
+                    List.of(
+                            produkt("Słuchawki", 199, 12),
+                            produkt("Klawiatura", 329, 8),
+                            produkt("Mysz", 129, 20)));
         }
     }
 
