@@ -1,0 +1,6 @@
+**/target/
+**/.idea/
+**/node_modules/
+**/frontend/generated/
+**/package-lock.json
+.DS_Store
